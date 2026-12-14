@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="paper">#EEF0EC</color>
-  <color name="band">#B02A22</color>
-  <color name="icon_bg">#D2342B</color>
+  <color name="paper">#FFFFFF</color>
+  <color name="band">#000000</color>
+  <color name="icon_bg">#000000</color>
   <color name="nav">#FFFFFF</color>
   <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
     <item name="android:windowBackground">@color/paper</item>
