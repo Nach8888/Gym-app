@@ -21,6 +21,13 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:24px 0 2px;line-h
 .tog{height:76px;border:1.5px solid var(--l);border-radius:18px;background:var(--c);font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tog small{font-weight:500;font-size:13px;opacity:.7}
 .tog[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+/* portada */
+.cover{position:relative;margin:0 -16px}
+.cover img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 45%,rgba(0,0,0,.75) 78%,#000)}
+.cover>div{position:absolute;left:16px;right:16px;bottom:4px;z-index:1}
+.cover h1{margin:0 0 4px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.cover .sub{color:#cfcfcf}
 /* semana */
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:18px}
 .week button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 8px;position:relative}
@@ -34,7 +41,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:24px 0 2px;line-h
 .hero .k{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
 .hero b{display:block;font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.05;margin:8px 0 8px}
 .hero .m{display:block;font-size:14px;opacity:.65;line-height:1.4}
-.hero .cta{display:flex;align-items:center;justify-content:center;height:56px;border-radius:16px;background:#000;color:#fff;font-weight:800;font-size:17px;margin-top:18px}
+.hero .cta{display:flex;width:100%;align-items:center;justify-content:center;height:56px;border-radius:16px;background:#000;color:#fff;font-weight:800;font-size:17px;margin-top:18px}
 .hero.off{background:var(--c);color:#fff;border:1.5px dashed var(--l)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{min-height:112px;border-radius:18px;background:var(--c);border:1.5px solid var(--l);padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
@@ -69,6 +76,7 @@ input::placeholder{color:#6f6f6f}
 .set.done .chk{background:#fff;color:#000}.set.done .chk svg{opacity:1}
 .x{height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--g);font-size:22px}
 /* rutina */
+.exa{display:flex;justify-content:space-between}
 input.title{font-size:26px;font-weight:800;border:0;border-bottom:2px solid #fff;border-radius:0;padding:6px 0;height:auto;margin-top:6px;background:transparent}
 .days{display:flex;gap:6px}
 .days button{flex:1;height:46px;border:1.5px solid var(--l);border-radius:12px;font-weight:700;background:var(--c)}
@@ -199,7 +207,7 @@ const saveLive=()=>{try{live?localStorage.setItem('gym-live',JSON.stringify(live
 
 /* ===== estado de pantalla ===== */
 let view='hoy';try{const t=localStorage.getItem('gym-tab');if(t==='rut'||t==='his')view=t;else if(t==='tem'||t==='pro')view='his'}catch(e){}
-let editId=null,calY=new Date().getFullYear(),calM=new Date().getMonth(),cur=null;
+let pick=null,editId=null,calY=new Date().getFullYear(),calM=new Date().getMonth(),cur=null;
 
 /* ===== pantallas ===== */
 function weekCount(set){const d=new Date(),w=(d.getDay()+6)%7;let n=0;for(let i=0;i<=w;i++){const x=new Date(d);x.setDate(d.getDate()-i);if(set.has(iso(x)))n++}return n}
@@ -211,17 +219,17 @@ function vHoy(){
   const d=new Date(),wd=d.getDay(),t=T(),mon=new Date(d);mon.setDate(d.getDate()-(wd+6)%7);
   let week='';for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const k=iso(x);
     week+=`<button data-a="day1" data-d="${k}" class="${gym.has(k)?'g ':''}${bask.has(k)?'k ':''}${k===t?'t':''}" aria-label="${DIAS[x.getDay()]} ${x.getDate()}"><small>${'LMXJVSD'[i]}</small><b>${x.getDate()}</b></button>`}
-  const hoy=routines.find(r=>r.day===wd),others=routines.filter(r=>r!==hoy),ld=hoy&&lastDone(hoy.id);
-  return`<h1>${cap(DIAS[wd])} ${d.getDate()} de ${MES[d.getMonth()]}</h1>
-  <p class="sub">Esta semana: ${weekCount(gym)} de gimnasio · ${weekCount(bask)} de baloncesto</p>
+  return`<div class="cover"><img src="portada.jpg" alt=""><div><h1>${cap(DIAS[wd])} ${d.getDate()} de ${MES[d.getMonth()]}</h1>
+  <p class="sub">Esta semana: ${weekCount(gym)} de gimnasio · ${weekCount(bask)} de baloncesto</p></div></div>
   <div class="week">${week}</div>
   <div class="two">
    <button class="tog" data-a="tg" data-t="gym" data-d="${t}" aria-pressed="${gym.has(t)}">Gimnasio<small>${gym.has(t)?'Hecho hoy ✓':'Marcar hoy'}</small></button>
    <button class="tog" data-a="tg" data-t="bask" data-d="${t}" aria-pressed="${bask.has(t)}">Baloncesto<small>${bask.has(t)?'Hecho hoy ✓':'Marcar hoy'}</small></button>
   </div>
-  ${hoy?`<button class="hero" data-a="start" data-id="${hoy.id}"><span class="k">Hoy toca</span><b>${esc(hoy.name)}</b><span class="m">${hoy.ex.length} ejercicios${ld?' · última vez '+shortD(ld):''}</span><span class="m">${preview(hoy)}</span><span class="cta">Empezar entreno</span></button>`
-   :`<div class="hero off"><span class="k">Hoy</span><b>Día libre</b><span class="m">${routines.length?'Elige una rutina de abajo si quieres entrenar.':'Crea tu primera rutina en la pestaña Rutinas.'}</span></div>`}
-  ${others.length?`<div class="lbl">${hoy?'Otras rutinas':'Rutinas'}</div><div class="grid">${others.map(r=>`<button class="tile" data-a="start" data-id="${r.id}"><b>${esc(r.name)}</b><span><span>${r.ex.length} ejercicios</span><span>${r.day!=null?cap(DIAS[r.day]).slice(0,3):''}</span></span></button>`).join('')}</div>`:''}`;
+  <div class="lbl">¿Qué entrenas hoy?</div>
+  ${routines.map(r=>{const ld=lastDone(r.id),on=r.id===pick;return on
+    ?`<div class="hero"><button data-a="pick" data-id="${r.id}" style="width:100%;text-align:left" aria-expanded="true"><span class="k">Elegida</span><b>${esc(r.name)}</b><span class="m">${r.ex.length} ejercicios${ld?' · última vez '+shortD(ld):''}</span><span class="m">${preview(r)}</span></button><button class="cta" data-a="start" data-id="${r.id}" style="width:100%">Empezar entreno</button></div>`
+    :`<button class="row" data-a="pick" data-id="${r.id}" aria-expanded="false"><div><b>${esc(r.name)}</b><span class="m">${r.ex.length} ejercicios${ld?' · última vez '+shortD(ld):''}</span></div><span class="go">›</span></button>`}).join('')||'<p class="empty">Crea tu primera rutina en la pestaña Rutinas.</p>'}`;
 }
 function vLive(){
   const r=R(live.rid);cur=r;
@@ -230,19 +238,18 @@ function vLive(){
     h+=`<section class="ex"><h3>${esc(e.n)}</h3>${e.note?`<p class="note">${esc(e.note)}</p>`:''}${b!=null?`<p class="note">Récord: <b>${fmt(b)} kg</b></p>`:''}
     <div class="set hd"><span></span><span>kg</span><span>reps</span><span></span></div>
     ${e.s.map((p,j)=>{const dn=!!(live.done[i]&&live.done[i][j]);return`<div class="set${dn?' done':''}"><span class="k">${j+1}</span><input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="0" value="${fmt(p[0])}" placeholder="–" aria-label="kg serie ${j+1}"><input inputmode="numeric" data-i="${i}" data-j="${j}" data-f="1" value="${p[1]??''}" placeholder="–" aria-label="reps serie ${j+1}"><button class="chk" data-a="done" data-i="${i}" data-j="${j}" aria-label="Serie ${j+1} hecha" aria-pressed="${dn}">${CHECK}</button></div>`}).join('')}
-    <button class="link" data-a="addset" data-i="${i}">+ Añadir serie</button></section>`});
-  return h+`<div style="margin-top:26px"><button class="btn" data-a="fin">Terminar entreno</button><button class="link c" data-a="cancel">Salir sin guardar</button></div>`;
+    <div class="exa"><button class="link" data-a="addset" data-i="${i}">+ Añadir serie</button>${e.s.length?`<button class="link" data-a="popset" data-i="${i}" style="color:var(--g)">− Quitar serie</button>`:''}</div></section>`});
+  return h+`<form class="add" data-a="addex" style="margin-top:22px"><input class="f" name="n" placeholder="Añadir otro ejercicio" maxlength="60" autocomplete="off"><button class="btn">Añadir</button></form><div style="margin-top:26px"><button class="btn" data-a="fin">Terminar entreno</button><button class="link c" data-a="cancel">Salir sin guardar</button></div>`;
 }
 let openEx=-1;
 function vRut(){
   const r=editId&&R(editId);
   if(!r){cur=null;const wd=new Date().getDay();return`<h1>Rutinas</h1><p class="sub">Toca una para cambiar ejercicios, series o kilos.</p><div class="lbl">Tus rutinas</div>
-    ${routines.map(r=>{const ld=lastDone(r.id);return`<button class="row" data-a="edit" data-id="${r.id}"><div><b>${esc(r.name)}${r.day===wd?'<span class="tag">HOY</span>':''}</b><span class="m">${r.ex.length} ejercicios${r.day!=null?' · '+DIAS[r.day]:''}${ld?' · última vez '+shortD(ld):''}</span>${r.ex.length?`<span class="pv">${preview(r)}</span>`:''}</div><span class="go">›</span></button>`}).join('')||'<p class="empty">Ninguna todavía.</p>'}
+    ${routines.map(r=>{const ld=lastDone(r.id);return`<button class="row" data-a="edit" data-id="${r.id}"><div><b>${esc(r.name)}</b><span class="m">${r.ex.length} ejercicios${ld?' · última vez '+shortD(ld):''}</span>${r.ex.length?`<span class="pv">${preview(r)}</span>`:''}</div><span class="go">›</span></button>`}).join('')||'<p class="empty">Ninguna todavía.</p>'}
     <form class="add" data-a="addr"><input class="f" name="n" placeholder="Nueva rutina" maxlength="60" autocomplete="off"><button class="btn">Crear</button></form>`}
-  cur=r;const D=[[null,'–'],[1,'L'],[2,'M'],[3,'X'],[4,'J'],[5,'V'],[6,'S'],[0,'D']];
+  cur=r;
   let h=`<button class="link" data-a="back">‹ Todas las rutinas</button>
   <input class="f title" data-r="name" value="${esc(r.name)}" maxlength="60" aria-label="Nombre de la rutina">
-  <div class="lbl">Día de la semana</div><div class="days">${D.map(([v,l])=>`<button data-a="day" data-d="${v??''}" aria-pressed="${(r.day??null)===v}">${l}</button>`).join('')}</div>
   <div class="lbl">Ejercicios · toca uno para editarlo</div>`;
   r.ex.forEach((e,i)=>{const op=i===openEx;
     h+=`<div class="card${op?' op':''}"><button class="ch" data-a="open" data-i="${i}" aria-expanded="${op}"><span class="n">${i+1}</span><div><b>${esc(e.n)}</b><span>${sumEx(e)}</span></div><span class="go">›</span></button>`;
@@ -322,11 +329,13 @@ document.addEventListener('click',ev=>{
   const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j;
   switch(a){
     case 'tg':{const s=b.dataset.t==='gym'?gym:bask,k=b.dataset.d;s.has(k)?s.delete(k):s.add(k);save();render();if($('#layer').firstChild)daySheet(k);break}
+    case 'pick':pick=pick===b.dataset.id?null:b.dataset.id;render();{const h=$('.hero');if(h)h.scrollIntoView({block:'nearest'})}break;
     case 'start':{const r=R(b.dataset.id);live={rid:r.id,start:Date.now(),done:r.ex.map(e=>e.s.map(()=>false)),best0:Object.fromEntries(r.ex.map(e=>[e.n.toLowerCase(),bestOf(e.n)]))};saveLive();scrollTo(0,0);render();break}
     case 'done':{live.done[i]=live.done[i]||[];const now=!live.done[i][j];live.done[i][j]=now;saveLive();
       const row=b.closest('.set');row.classList.toggle('done',now);b.setAttribute('aria-pressed',now);
       if(now){rest.start();const e=cur.ex[i],kg=e.s[j][0],b0=live.best0[e.n.toLowerCase()];if(kg!=null&&b0!=null&&kg>b0)toast('Nuevo récord: '+e.n+' '+fmt(kg)+' kg')}break}
     case 'addset':{const e=cur.ex[i],l=e.s[e.s.length-1];e.s.push(l?[l[0],l[1]]:[null,null]);if(live&&view==='hoy'){(live.done[i]=live.done[i]||[]).push(false);saveLive()}save();render();break}
+    case 'popset':{cur.ex[i].s.pop();if(live&&live.done[i])live.done[i].length=Math.min(live.done[i].length,cur.ex[i].s.length);saveLive();save();render();break}
     case 'rmset':cur.ex[i].s.splice(j,1);save();render();break;
     case 'rmex':confirmTap(b,'¿Seguro?',()=>{cur.ex.splice(i,1);openEx=-1;save();render()});break;
     case 'open':openEx=openEx===i?-1:i;render();break;
@@ -363,7 +372,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!cur)return;
 });
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,n=f.n.value.trim();if(!n)return;
   if(f.dataset.a==='addr'){const r={id:uid(),name:n.slice(0,60),ex:[]};routines.push(r);save();editId=r.id;render();const i=document.querySelector('form.add input');if(i)i.focus();return}
-  if(f.dataset.a==='addex'&&cur){const tpl=routines.flatMap(r=>r.ex).find(e=>e.n.toLowerCase()===n.toLowerCase());cur.ex.push({n:n.slice(0,60),s:tpl?tpl.s.map(p=>[p[0],p[1]]):[[null,null]],best:null,upd:null});openEx=cur.ex.length-1;save();render();const i=document.querySelector('form.add input');if(i)i.focus()}
+  if(f.dataset.a==='addex'&&cur){const tpl=routines.flatMap(r=>r.ex).find(e=>e.n.toLowerCase()===n.toLowerCase());cur.ex.push({n:n.slice(0,60),s:tpl?tpl.s.map(p=>[p[0],p[1]]):[[null,null]],best:null,upd:null});if(live&&view==='hoy'){const e=cur.ex[cur.ex.length-1];live.done[cur.ex.length-1]=e.s.map(()=>false);live.best0[e.n.toLowerCase()]=bestOf(e.n);saveLive();save();render();return}openEx=cur.ex.length-1;save();render();const i=document.querySelector('form.add input');if(i)i.focus()}
 });
 render();if(live)rest.draw();
 </script>
