@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="black">#000000</color>
-  <color name="nav">#0A0A0A</color>
-  <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
-    <item name="android:windowBackground">@color/black</item>
-    <item name="android:statusBarColor">@color/black</item>
+  <color name="paper">#EEF0EC</color>
+  <color name="band">#B02A22</color>
+  <color name="icon_bg">#D2342B</color>
+  <color name="nav">#FFFFFF</color>
+  <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/paper</item>
+    <item name="android:statusBarColor">@color/band</item>
     <item name="android:navigationBarColor">@color/nav</item>
   </style>
 </resources>
