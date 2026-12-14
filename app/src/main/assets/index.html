@@ -21,13 +21,6 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:24px 0 2px;line-h
 .tog{height:76px;border:1.5px solid var(--l);border-radius:18px;background:var(--c);font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tog small{font-weight:500;font-size:13px;opacity:.7}
 .tog[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
-/* portada */
-.cover{position:relative;margin:0 -16px}
-.cover img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
-.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 45%,rgba(0,0,0,.75) 78%,#000)}
-.cover>div{position:absolute;left:16px;right:16px;bottom:4px;z-index:1}
-.cover h1{margin:0 0 4px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
-.cover .sub{color:#cfcfcf}
 /* semana */
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:18px}
 .week button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 8px;position:relative}
@@ -219,8 +212,8 @@ function vHoy(){
   const d=new Date(),wd=d.getDay(),t=T(),mon=new Date(d);mon.setDate(d.getDate()-(wd+6)%7);
   let week='';for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const k=iso(x);
     week+=`<button data-a="day1" data-d="${k}" class="${gym.has(k)?'g ':''}${bask.has(k)?'k ':''}${k===t?'t':''}" aria-label="${DIAS[x.getDay()]} ${x.getDate()}"><small>${'LMXJVSD'[i]}</small><b>${x.getDate()}</b></button>`}
-  return`<div class="cover"><img src="portada.jpg" alt=""><div><h1>${cap(DIAS[wd])} ${d.getDate()} de ${MES[d.getMonth()]}</h1>
-  <p class="sub">Esta semana: ${weekCount(gym)} de gimnasio · ${weekCount(bask)} de baloncesto</p></div></div>
+  return`<h1>${cap(DIAS[wd])} ${d.getDate()} de ${MES[d.getMonth()]}</h1>
+  <p class="sub">Esta semana: ${weekCount(gym)} de gimnasio · ${weekCount(bask)} de baloncesto</p>
   <div class="week">${week}</div>
   <div class="two">
    <button class="tog" data-a="tg" data-t="gym" data-d="${t}" aria-pressed="${gym.has(t)}">Gimnasio<small>${gym.has(t)?'Hecho hoy ✓':'Marcar hoy'}</small></button>
