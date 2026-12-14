@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="paper">#FFFFFF</color>
+  <color name="paper">#000000</color>
   <color name="band">#000000</color>
   <color name="icon_bg">#000000</color>
-  <color name="nav">#FFFFFF</color>
+  <color name="nav">#000000</color>
   <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
     <item name="android:windowBackground">@color/paper</item>
     <item name="android:statusBarColor">@color/band</item>
