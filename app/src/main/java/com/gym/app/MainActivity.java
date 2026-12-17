@@ -19,7 +19,7 @@ public class MainActivity extends Activity {
   @Override protected void onCreate(Bundle state) {
     super.onCreate(state);
     web = new WebView(this);
-    web.setBackgroundColor(Color.parseColor("#000000"));
+    web.setBackgroundColor(Color.parseColor("#0a0908"));
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
@@ -37,6 +37,13 @@ public class MainActivity extends Activity {
     setContentView(web);
     if (state != null) web.restoreState(state);
     else web.loadUrl("file:///android_asset/index.html");
+  }
+
+  /* Retroceso del sistema (gesto o botón): la página sube un nivel; si ya está en la raíz, Android cierra como siempre.
+     shortcut: onBackPressed vale con targetSdk 34 sin enableOnBackInvokedCallback; si se sube targetSdk, migrar a OnBackInvokedCallback. */
+  @SuppressWarnings("deprecation")
+  @Override public void onBackPressed() {
+    web.evaluateJavascript("window.navBack?navBack():false", handled -> { if (!"true".equals(handled)) super.onBackPressed(); });
   }
 
   @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
