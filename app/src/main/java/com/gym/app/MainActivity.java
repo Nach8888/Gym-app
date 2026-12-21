@@ -53,6 +53,13 @@ public class MainActivity extends Activity {
       Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
       if (v != null) v.vibrate(VibrationEffect.createWaveform(new long[]{0, 250, 120, 250, 120, 250}, -1));
     }
+    /* pantalla encendida durante el entreno: el descanso no se congela con el móvil en el banco */
+    @JavascriptInterface public void keepOn(final boolean on) {
+      runOnUiThread(() -> {
+        if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+      });
+    }
     @JavascriptInterface public void share(final String text) {
       runOnUiThread(() -> {
         Intent i = new Intent(Intent.ACTION_SEND);
