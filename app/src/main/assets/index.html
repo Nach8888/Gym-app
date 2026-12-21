@@ -299,8 +299,8 @@ const S=(kg,reps,n)=>Array.from({length:n},()=>[kg,reps]);
 const E=(n,s,note,x)=>({n,s,best:null,upd:null,...(note?{note}:{}),...(x||{})});
 const COPEN=E('Plancha Copenhague',S(null,22,2),'Por lado · reps = segundos'),RUEDA=E('Rueda abdominal',S(null,8,2),'De rodillas, sin hundir la lumbar');
 const PRESET=[
- /* lunes: lejos del partido del sábado, aguanta las agujetas de la hipertrofia */
- {name:'Pierna · hipertrofia',day:1,ex:[
+ /* sin día fijo: él elige cada día qué rutina hace */
+ {name:'Pierna · hipertrofia',ex:[
   E('Sentadilla pendular',S(20,8,3),'kg por lado · baja en 3 s, sin rebote · RIR 2',{lo:8,t:10,rest:150}),
   E('Peso muerto rumano',S(75,8,3),'Baja en 3 s hasta notar el isquio · RIR 2-3',{lo:8,t:10,rest:150}),
   E('Sentadilla búlgara',S(null,8,2),'Por pierna, con mancuernas · tronco algo inclinado · RIR 2',{lo:8,t:10,rest:90}),
@@ -308,8 +308,8 @@ const PRESET=[
   E('Extensión de cuádriceps',S(null,12,3),'1 s arriba, baja en 3 s · RIR 2',{lo:12,t:15,rest:75}),
   E('Aductor',S(null,12,2),'RIR 2',{lo:12,t:15,rest:60}),
   E('Gemelo en prensa',S(null,12,3),'2 s abajo estirando, 1 s arriba · RIR 2',{lo:12,t:15,rest:60})]},
- /* miércoles: pesado y rápido con pocas reps + saltos justo después (contraste); cansa poco para el finde */
- {name:'Pierna · explosividad',day:3,ex:[
+ /* pesado y rápido con pocas reps + saltos justo después (contraste) */
+ {name:'Pierna · explosividad',ex:[
   E('Saltos al cajón',S(null,3,3),'Antes: 2 × 15 saltitos de tobillo · salto máximo, cae suave y baja andando',{rest:90}),
   E('Prensa',S(null,5,3),'Pesada: baja controlado y sube lo más rápido posible · RIR 2 · luego, saltos',{lo:5,t:5,rest:30}),
   E('Salto vertical',S(null,3,3),'Justo después de cada serie de prensa · 3 saltos a tope',{rest:150}),
@@ -338,7 +338,7 @@ function migrate(){
         if(kg.length){const k=Math.round(Math.max(...kg)*f/2.5)*2.5;e.s=e.s.map(s=>[k,s[1]])}
         e.best=top.get(e.n.toLowerCase())??o.best;e.upd=o.upd;e.n=o.n}
       return e});
-    if(r){r.name=p.name;r.day=p.day;r.ex=ex}else routines.push({id:uid(),name:p.name,day:p.day,ex})}
+    if(r){r.name=p.name;delete r.day;r.ex=ex}else routines.push({id:uid(),name:p.name,ex})}
   const c=routines.find(r=>r.name.toLowerCase()==='core · martes');
   if(c)for(const x of[COPEN,RUEDA])if(!c.ex.some(e=>e.n.toLowerCase()===x.n.toLowerCase()))c.ex.push(JSON.parse(JSON.stringify(old.get(x.n.toLowerCase())||x)));
   seedV=SEEDV}
@@ -346,6 +346,7 @@ function migrate(){
 const liveOk=(()=>{try{const l=JSON.parse(localStorage.getItem('gym-live')||'null');return!!(l&&Array.isArray(l.done)&&routines.some(r=>r.id===l.rid))}catch(e){return false}})();
 if(!liveOk)try{localStorage.removeItem('gym-live')}catch(e){}
 if(seeded&&seedV<SEEDV&&!liveOk)migrate();
+for(const r of routines)if(/^pierna · /i.test(r.name))delete r.day;
 save();
 
 const R=id=>routines.find(r=>r.id===id);
