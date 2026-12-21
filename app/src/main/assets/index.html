@@ -318,8 +318,8 @@ const PRESET=[
   E('Curl femoral tumbado',S(null,6,3),'Sube rápido, baja en 3 s · RIR 2',{lo:6,t:8,rest:90}),
   E('Gemelo en prensa',S(null,8,3),'Pesado: pausa 1 s abajo y empuja rápido · RIR 2',{lo:8,t:8,rest:60}),
   E('Press Pallof',S(null,10,2),'Por lado: que la polea no te gire',{rest:45})]},
- {name:'Core · martes',day:2,ex:[E('Crunch en máquina',S(15,12,2)),E('Plancha lateral',S(null,30,2),'Por lado · reps = segundos'),COPEN,RUEDA]},
- {name:'Saltos y core · viernes',day:5,ex:[E('Salto horizontal o balón medicinal',S(null,3,3),'Pocos y a tope'),E('Paseo del granjero',S(null,30,2),'Una mancuerna · reps = metros'),E('Dead bug',S(null,10,2))]},
+ {name:'Core',ex:[E('Crunch en máquina',S(15,12,2)),E('Plancha lateral',S(null,30,2),'Por lado · reps = segundos'),COPEN,RUEDA]},
+ {name:'Saltos y core',ex:[E('Salto horizontal o balón medicinal',S(null,3,3),'Pocos y a tope'),E('Paseo del granjero',S(null,30,2),'Una mancuerna · reps = metros'),E('Dead bug',S(null,10,2))]},
 ];
 const SEEDV=2,MIGK={'peso muerto rumano':.9,'prensa':1.1};/* subir SEEDV si cambia PRESET · MIGK: de 6 a 8 reps en el rumano y de 10 a 5 en la prensa */
 if(!seeded){const have=new Set(routines.map(r=>r.name.toLowerCase()));
@@ -339,14 +339,16 @@ function migrate(){
         e.best=top.get(e.n.toLowerCase())??o.best;e.upd=o.upd;e.n=o.n}
       return e});
     if(r){r.name=p.name;delete r.day;r.ex=ex}else routines.push({id:uid(),name:p.name,ex})}
-  const c=routines.find(r=>r.name.toLowerCase()==='core · martes');
+  const c=routines.find(r=>/^core( · martes)?$/i.test(r.name));
   if(c)for(const x of[COPEN,RUEDA])if(!c.ex.some(e=>e.n.toLowerCase()===x.n.toLowerCase()))c.ex.push(JSON.parse(JSON.stringify(old.get(x.n.toLowerCase())||x)));
   seedV=SEEDV}
 /* con un entreno a medias no se toca nada: se aplica al siguiente arranque */
 const liveOk=(()=>{try{const l=JSON.parse(localStorage.getItem('gym-live')||'null');return!!(l&&Array.isArray(l.done)&&routines.some(r=>r.id===l.rid))}catch(e){return false}})();
 if(!liveOk)try{localStorage.removeItem('gym-live')}catch(e){}
 if(seeded&&seedV<SEEDV&&!liveOk)migrate();
-for(const r of routines)if(/^pierna · /i.test(r.name))delete r.day;
+/* ninguna rutina de serie con día fijo: las elige él (también el core) */
+const SINDIA={'core · martes':'Core','saltos y core · viernes':'Saltos y core'};
+for(const r of routines){const k=r.name.toLowerCase();if(SINDIA[k])r.name=SINDIA[k];if(/^pierna · |^core$|^saltos y core$/i.test(r.name))delete r.day}
 save();
 
 const R=id=>routines.find(r=>r.id===id);
