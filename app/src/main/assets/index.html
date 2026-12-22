@@ -465,7 +465,9 @@ function render(){
 function setView(v){view=v;if(v!=='rut')editId=null;try{localStorage.setItem('gym-tab',v)}catch(e){}scrollTo(0,0);render()}
 function closeSheet(){const L=$('#layer');if(!L.firstChild||L.classList.contains('out'))return;L.classList.add('out');setTimeout(()=>{if(L.classList.contains('out')){L.innerHTML='';L.classList.remove('out','st')}},200)}
 /* retroceso del sistema (lo llama MainActivity): sube un nivel; false = estamos en la raíz y la app se cierra */
-function navBack(){
+/* cerrar el teclado no suelta la casilla: sin esto, lo último escrito se pierde al volver atrás o cambiar de app */
+const flush=()=>{const a=document.activeElement;if(a&&a.matches('input'))a.blur()};
+function navBack(){flush();
   if($('#layer').firstChild&&!$('#layer').classList.contains('out')){closeSheet();return true}
   if(view==='rut'&&editId){const id=editId;go('back',()=>{editId=null;render()},$('.dh'),'e'+id);return true}
   if(view!=='hoy'){go('tab',()=>setView('hoy'));return true}
@@ -518,10 +520,12 @@ let actx=null;
 function ensureAudio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
 function beep(){if(!actx)return;try{[0,.35,.7].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+t;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.4,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.22);o.start(s);o.stop(s+.25)})}catch(e){}}
 const rest={end:0,total:0,on:false,fin:false,t:0,
-  start(sec){ensureAudio();this.total=(sec||dur)*1000;this.end=Date.now()+this.total;this.on=true;this.fin=false;this.tick()},
-  stop(){this.on=false;this.fin=false;clearTimeout(this.t);this.draw()},
-  add(ms){if(!this.on)return;this.end+=ms;this.total=Math.max(this.total,this.end-Date.now());this.fin=false;this.tick()},
-  tick(){clearTimeout(this.t);if(!this.on)return this.draw();const left=this.end-Date.now();
+  start(sec){ensureAudio();this.total=(sec||dur)*1000;this.end=Date.now()+this.total;this.on=true;this.fin=false;this.keep();this.tick()},
+  /* el descanso va con el entreno en curso: sigue si Android cierra la app */
+  keep(){if(!live)return;if(this.on)live.rest=[this.end,this.total];else delete live.rest;saveLive()},
+  stop(){this.on=false;this.keep();this.fin=false;clearTimeout(this.t);this.draw()},
+  add(ms){if(!this.on)return;this.end+=ms;this.total=Math.max(this.total,this.end-Date.now());this.fin=false;this.keep();this.tick()},
+  tick(){if(this.on&&this.fin)return this.draw();/* ya avisó: no anular el cierre automático */clearTimeout(this.t);if(!this.on)return this.draw();const left=this.end-Date.now();
     if(left<=0&&!this.fin){this.fin=true;beep();try{if(window.Android&&Android.vibrate)Android.vibrate();else if(navigator.vibrate)navigator.vibrate([250,120,250,120,250])}catch(e){}
       this.t=setTimeout(()=>{if(this.fin)this.stop()},8000)}
     this.draw();if(!this.fin)this.t=setTimeout(()=>this.tick(),250)},
@@ -533,7 +537,7 @@ const rest={end:0,total:0,on:false,fin:false,t:0,
     el.querySelector('span').textContent=this.fin?'Siguiente serie':'Descanso';
     el.querySelector('i').style.width=(this.fin?100:100-left/this.total*100)+'%'}};
 let clk=0;function tickClock(){clearTimeout(clk);const c=$('#clk');if(!c||!live)return;const m=Math.floor((Date.now()-live.start)/60000);c.textContent=(m<1?'<1':m)+' min';clk=setTimeout(tickClock,15000)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){rest.tick();tickClock();if(view==='hoy'&&!live&&!$('#layer').firstChild)render()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{rest.tick();tickClock();if(view==='hoy'&&!live&&!$('#layer').firstChild)render()}});
 
 /* ===== acciones ===== */
 document.addEventListener('click',ev=>{
@@ -544,14 +548,14 @@ document.addEventListener('click',ev=>{
     case 'tg':{const s=b.dataset.t==='gym'?gym:bask,k=b.dataset.d;s.has(k)?s.delete(k):s.add(k);save();render();if($('#layer').firstChild)daySheet(k);break}
     case 'pick':go('morph',()=>{pick=pick===b.dataset.id?null:b.dataset.id;render();const h=$('.hero');if(h)h.scrollIntoView({block:'nearest'})});break;
     case 'start':{const r=R(b.dataset.id);live={rid:r.id,start:Date.now(),done:r.ex.map(e=>e.s.map(()=>false)),best0:Object.fromEntries(r.ex.map(e=>[e.n.toLowerCase(),bestOf(e.n)])),snap:JSON.parse(JSON.stringify(r.ex))};saveLive();keep(true);go('fwd',()=>{scrollTo(0,0);render()});break}
-    case 'done':{live.done[i]=live.done[i]||[];const now=!live.done[i][j];live.done[i][j]=now;saveLive();
+    case 'done':{live.done[i]=live.done[i]||[];const now=!live.done[i][j];if(now&&!live.done.some(x=>x&&x.includes(true)))live.day=T();live.done[i][j]=now;saveLive();
       const row=b.closest('.set');row.classList.toggle('done',now);b.setAttribute('aria-pressed',now);b.classList.toggle('pop',now);
       if(now){const e=cur.ex[i],kg=e.s[j][0],b0=live.best0[e.n.toLowerCase()];rest.start(e.rest);if(kg!=null&&b0!=null&&kg>b0){toast('Nuevo récord: '+e.n+' '+fmt(kg)+' kg');live.best0[e.n.toLowerCase()]=kg;saveLive()}}break}
     case 'addset':{const e=cur.ex[i],l=e.s[e.s.length-1];e.s.push(l?[l[0],l[1]]:[null,null]);if(live&&view==='hoy'){(live.done[i]=live.done[i]||[]).push(false);saveLive()}save();render();break}
     case 'popset':confirmTap(b,'¿Quitar?',()=>{cur.ex[i].s.pop();if(live&&live.done[i])live.done[i].length=Math.min(live.done[i].length,cur.ex[i].s.length);saveLive();save();render()});break;
-    case 'up':{const e=cur.ex[i];if(!e||!e.up)break;e.s=e.s.map(p=>[e.up,e.lo||p[1]]);delete e.up;
-      if(live&&Array.isArray(live.snap)&&live.snap[i]&&live.snap[i].n===e.n){live.snap[i]=JSON.parse(JSON.stringify(e));saveLive()}/* la subida sobrevive a «Salir sin guardar» */
-      save();render();toast(e.n+': '+fmt(e.s[0][0])+' kg');break}
+    case 'up':{const e=cur.ex[i];if(!e||!e.up)break;const kg=e.up,dn=live&&live.done[i]||[],up=e.s.map(p=>[kg,e.lo||p[1]]);e.s=e.s.map((p,j)=>dn[j]?p:up[j]);delete e.up;/* las series ya hechas no se tocan */
+      if(live&&Array.isArray(live.snap)&&live.snap[i]&&live.snap[i].n===e.n){live.snap[i]=JSON.parse(JSON.stringify({...e,s:up}));saveLive()}/* la subida sobrevive a «Salir sin guardar» */
+      save();render();toast(e.n+': '+fmt(kg)+' kg');break}
     case 'chart':chartSheet(b.dataset.n);break;
     case 'rmset':cur.ex[i].s.splice(j,1);save();render();break;
     case 'rmex':confirmTap(b,'¿Seguro?',()=>{cur.ex.splice(i,1);openEx=-1;save();render()});break;
@@ -562,9 +566,9 @@ document.addEventListener('click',ev=>{
     case 'fin':{const r=cur;
       if(!r.ex.some((e,i)=>e.s.some((p,j)=>live.done[i]&&live.done[i][j]))){toast('Marca con ✓ al menos una serie');break}
       /* récords y subidas solo al confirmar: un primer toque sin confirmar no cambia nada */
-      confirmTap(b,'Toca otra vez para guardar',()=>{const t=T(),ex=[],prs=[];let ups=0;
+      confirmTap(b,'Toca otra vez para guardar',()=>{const t=live.day||iso(new Date(live.start)),ex=[],prs=[]/* el día en que entrenó, aunque lo cierre otro */;let ups=0;
         r.ex.forEach((e,i)=>{const dn=live.done[i]||[],s=e.s.filter((p,j)=>dn[j]);if(!s.length)return;ex.push({n:e.n,s:s.map(p=>[p[0],p[1]])});
-          const top=Math.max(...s.map(p=>p[0]??-1));e.upd=t;if(top>0&&(e.best==null||top>e.best)){if(e.best!=null)prs.push(e.n);e.best=top}
+          const top=Math.max(...s.map(p=>p[0]??-1)),b0=bestOf(e.n);e.upd=t;if(b0!=null&&top>b0)prs.push(e.n);if(top>0&&(e.best==null||top>e.best))e.best=top;
           /* toca subir si hizo todas las series con kilos y llegó arriba del rango (o a las reps planeadas) */
           const sn=Array.isArray(live.snap)?live.snap[i]:null,plan=sn&&sn.n===e.n?sn.s:null;
           const met=top>0&&s.length===e.s.length&&(!plan||s.length>=plan.length)&&(e.t||plan)&&s.every((p,j)=>p[0]!=null&&p[1]!=null&&p[1]>=(e.t||(plan[j]||plan[plan.length-1])[1]||Infinity));
@@ -598,7 +602,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,n=
   if(f.dataset.a==='addr'){const r={id:uid(),name:n.slice(0,60),ex:[]};routines.push(r);save();go('fwd',()=>{editId=r.id;render();const i=document.querySelector('form.add input');if(i)i.focus()});return}
   if(f.dataset.a==='addex'&&cur){const tpl=routines.flatMap(r=>r.ex).find(e=>e.n.toLowerCase()===n.toLowerCase());cur.ex.push({n:n.slice(0,60),s:tpl?tpl.s.map(p=>[p[0],p[1]]):[[null,null]],best:null,upd:null});if(live&&view==='hoy'){const e=cur.ex[cur.ex.length-1];live.done[cur.ex.length-1]=e.s.map(()=>false);live.best0[e.n.toLowerCase()]=bestOf(e.n);saveLive();save();render();return}openEx=cur.ex.length-1;save();render();const i=document.querySelector('form.add input');if(i)i.focus()}
 });
-render();if(live){rest.draw();keep(true)}
+render();if(live){if(Array.isArray(live.rest)&&live.rest[0]>Date.now()){[rest.end,rest.total]=live.rest;rest.on=true}rest.tick();keep(true)}
 </script>
 </body>
 </html>
