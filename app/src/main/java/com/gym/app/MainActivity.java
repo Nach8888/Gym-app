@@ -1,9 +1,12 @@
 package com.gym.app;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -14,6 +17,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
+  static volatile boolean visible;
   private WebView web;
 
   @Override protected void onCreate(Bundle state) {
@@ -37,7 +41,11 @@ public class MainActivity extends Activity {
     setContentView(web);
     if (state != null) web.restoreState(state);
     else web.loadUrl("file:///android_asset/index.html");
+    if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 0); // si ya está dado, no pregunta
   }
+
+  @Override protected void onStart() { super.onStart(); visible = true; getSystemService(NotificationManager.class).cancel(RestAlarm.DONE); }
+  @Override protected void onStop() { visible = false; super.onStop(); }
 
   /* Retroceso del sistema (gesto o botón): la página sube un nivel; si ya está en la raíz, Android cierra como siempre.
      shortcut: onBackPressed vale con targetSdk 34 sin enableOnBackInvokedCallback; si se sube targetSdk, migrar a OnBackInvokedCallback. */
@@ -49,6 +57,7 @@ public class MainActivity extends Activity {
   @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
 
   class Bridge {
+    @JavascriptInterface public void restAlarm(long end) { RestAlarm.set(MainActivity.this, end); }
     @JavascriptInterface public void vibrate() {
       Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
       if (v != null) v.vibrate(VibrationEffect.createWaveform(new long[]{0, 250, 120, 250, 120, 250}, -1));

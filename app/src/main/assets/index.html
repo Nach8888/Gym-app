@@ -522,11 +522,11 @@ function beep(){if(!actx)return;try{[0,.35,.7].forEach(t=>{const o=actx.createOs
 const rest={end:0,total:0,on:false,fin:false,t:0,
   start(sec){ensureAudio();this.total=(sec||dur)*1000;this.end=Date.now()+this.total;this.on=true;this.fin=false;this.keep();this.tick()},
   /* el descanso va con el entreno en curso: sigue si Android cierra la app */
-  keep(){if(!live)return;if(this.on)live.rest=[this.end,this.total];else delete live.rest;saveLive()},
+  keep(){try{if(window.Android&&Android.restAlarm)Android.restAlarm(this.on?this.end:0)}catch(e){}if(!live)return;if(this.on)live.rest=[this.end,this.total];else delete live.rest;saveLive()},
   stop(){this.on=false;this.keep();this.fin=false;clearTimeout(this.t);this.draw()},
   add(ms){if(!this.on)return;this.end+=ms;this.total=Math.max(this.total,this.end-Date.now());this.fin=false;this.keep();this.tick()},
   tick(){if(this.on&&this.fin)return this.draw();/* ya avisó: no anular el cierre automático */clearTimeout(this.t);if(!this.on)return this.draw();const left=this.end-Date.now();
-    if(left<=0&&!this.fin){this.fin=true;beep();try{if(window.Android&&Android.vibrate)Android.vibrate();else if(navigator.vibrate)navigator.vibrate([250,120,250,120,250])}catch(e){}
+    if(left<=0&&!this.fin){this.fin=true;/* fuera de la app ya avisa Android (RestAlarm) */if(!document.hidden&&left>-2000){beep();try{if(window.Android&&Android.vibrate)Android.vibrate();else if(navigator.vibrate)navigator.vibrate([250,120,250,120,250])}catch(e){}}
       this.t=setTimeout(()=>{if(this.fin)this.stop()},8000)}
     this.draw();if(!this.fin)this.t=setTimeout(()=>this.tick(),250)},
   draw(){const el=$('#rest');document.body.classList.toggle('resting',this.on);
@@ -602,7 +602,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,n=
   if(f.dataset.a==='addr'){const r={id:uid(),name:n.slice(0,60),ex:[]};routines.push(r);save();go('fwd',()=>{editId=r.id;render();const i=document.querySelector('form.add input');if(i)i.focus()});return}
   if(f.dataset.a==='addex'&&cur){const tpl=routines.flatMap(r=>r.ex).find(e=>e.n.toLowerCase()===n.toLowerCase());cur.ex.push({n:n.slice(0,60),s:tpl?tpl.s.map(p=>[p[0],p[1]]):[[null,null]],best:null,upd:null});if(live&&view==='hoy'){const e=cur.ex[cur.ex.length-1];live.done[cur.ex.length-1]=e.s.map(()=>false);live.best0[e.n.toLowerCase()]=bestOf(e.n);saveLive();save();render();return}openEx=cur.ex.length-1;save();render();const i=document.querySelector('form.add input');if(i)i.focus()}
 });
-render();if(live){if(Array.isArray(live.rest)&&live.rest[0]>Date.now()){[rest.end,rest.total]=live.rest;rest.on=true}rest.tick();keep(true)}
+render();if(live){if(Array.isArray(live.rest)&&live.rest[0]>Date.now()){[rest.end,rest.total]=live.rest;rest.on=true;rest.keep()}rest.tick();keep(true)}
 </script>
 </body>
 </html>
